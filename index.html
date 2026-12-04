@@ -1,11 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>SKYBOUND - 横スクロールアクション</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
 </head>
 <body>
-    ようこそ私のページへ！
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="SKYBOUND ホーム">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        SKYBOUND
+      </a>
+      <p class="topbar-note">小さな冒険のはじまり</p>
+    </header>
+
+    <section class="game-card" aria-label="横スクロールアクションゲーム">
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow">WORLD 01 · SUNNY HILLS</p>
+          <h1>空のむこうへ</h1>
+        </div>
+        <div class="game-stats" aria-live="polite">
+          <span class="stat"><span aria-hidden="true">✦</span> <span id="coin-count">0</span></span>
+          <span class="stat"><span aria-hidden="true">♥</span> <span id="life-count">3</span></span>
+        </div>
+      </div>
+
+      <div class="game-frame">
+        <canvas id="game" width="960" height="540" aria-label="ゲーム画面">
+          このゲームを遊ぶには、Canvasに対応したブラウザが必要です。
+        </canvas>
+        <div class="game-overlay" id="game-overlay">
+          <div class="overlay-card">
+            <span class="overlay-icon" id="overlay-icon" aria-hidden="true">☀</span>
+            <p class="eyebrow" id="overlay-eyebrow">YOUR ADVENTURE STARTS HERE</p>
+            <h2 id="overlay-title">冒険に出かけよう</h2>
+            <p class="overlay-copy" id="overlay-copy">コインを集めながら、丘の向こうのゴールを目指そう。</p>
+            <button class="primary-button" id="start-button" type="button">ゲームスタート <span aria-hidden="true">→</span></button>
+            <p class="overlay-hint">← → / A D で移動　·　スペース / ↑ でジャンプ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-footer">
+        <p><span class="key-hint">←</span><span class="key-hint">→</span> 移動 <span class="footer-divider">·</span> <span class="key-hint wide">SPACE</span> ジャンプ <span class="footer-divider">·</span> 敵は上から踏もう！</p>
+        <span class="level-progress" id="level-progress">LEVEL 1 / 1</span>
+      </div>
+
+      <div class="touch-controls" aria-label="タッチ操作">
+        <div class="move-controls">
+          <button class="control-button" type="button" data-control="left" aria-label="左へ移動">←</button>
+          <button class="control-button" type="button" data-control="right" aria-label="右へ移動">→</button>
+        </div>
+        <button class="control-button jump-button" type="button" data-control="jump" aria-label="ジャンプ">JUMP <span aria-hidden="true">↑</span></button>
+      </div>
+    </section>
+
+    <footer class="page-footer">自分のペースで、ひとつずつ。 <span>✦</span></footer>
+  </main>
 </body>
 </html>
