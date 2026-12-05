@@ -201,53 +201,62 @@ function update(dt) {
 
 function drawBackground() {
   const sky = ctx.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
-  sky.addColorStop(0, "#75c9e8");
-  sky.addColorStop(1, "#d5f0e2");
+  sky.addColorStop(0, "#090817");
+  sky.addColorStop(0.62, "#17112f");
+  sky.addColorStop(1, "#35143c");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-  ctx.fillStyle = "rgba(255, 246, 193, 0.9)";
+  ctx.fillStyle = "rgba(255, 63, 206, 0.12)";
   ctx.beginPath();
-  ctx.arc(770 - cameraX * 0.04, 86, 38, 0, Math.PI * 2);
+  ctx.arc(760 - cameraX * 0.04, 135, 90, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = "rgba(255, 83, 218, 0.72)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(760 - cameraX * 0.04, 135, 38, 0, Math.PI * 2);
+  ctx.stroke();
 
-  for (let i = 0; i < 9; i += 1) {
-    const x = ((i * 197 - cameraX * 0.18) % (VIEW_WIDTH + 240) + VIEW_WIDTH + 240) % (VIEW_WIDTH + 240) - 100;
-    const y = 85 + (i % 3) * 55;
-    drawCloud(x, y, 0.7 + (i % 2) * 0.18);
+  for (let i = 0; i < 48; i += 1) {
+    const x = (i * 193 + 37) % VIEW_WIDTH;
+    const y = (i * 83 + 19) % 260;
+    ctx.fillStyle = i % 4 === 0 ? "rgba(68, 242, 255, 0.9)" : "rgba(221, 214, 255, 0.7)";
+    ctx.fillRect(x, y, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
   }
 
-  drawHills("#9ad9c0", 0.27, 375, 54, 260);
-  drawHills("#70c89e", 0.48, 421, 45, 205);
-}
-
-function drawCloud(x, y, scale) {
-  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-  ctx.beginPath();
-  ctx.ellipse(x, y, 31 * scale, 12 * scale, 0, 0, Math.PI * 2);
-  ctx.ellipse(x - 15 * scale, y + 2 * scale, 17 * scale, 10 * scale, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + 13 * scale, y + 2 * scale, 20 * scale, 11 * scale, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function drawHills(color, parallax, baseY, amplitude, spacing) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, VIEW_HEIGHT);
-  ctx.lineTo(0, baseY);
-  const offset = (cameraX * parallax) % spacing;
-  for (let x = -spacing; x <= VIEW_WIDTH + spacing; x += spacing) {
-    ctx.quadraticCurveTo(
-      x + offset + spacing * 0.25,
-      baseY - amplitude,
-      x + offset + spacing * 0.5,
-      baseY - amplitude * 0.35,
-    );
-    ctx.quadraticCurveTo(x + offset + spacing * 0.75, baseY + amplitude * 0.25, x + offset + spacing, baseY);
+  drawCityLayer(0.14, 310, "#17172f", "#5a43bb", 68);
+  drawCityLayer(0.3, 380, "#11152d", "#27e8f4", 46);
+  ctx.fillStyle = "rgba(47, 225, 247, 0.08)";
+  ctx.fillRect(0, 405, VIEW_WIDTH, 135);
+  ctx.strokeStyle = "rgba(49, 228, 246, 0.18)";
+  ctx.lineWidth = 1;
+  for (let y = 420; y < VIEW_HEIGHT; y += 24) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(VIEW_WIDTH, y);
+    ctx.stroke();
   }
-  ctx.lineTo(VIEW_WIDTH, VIEW_HEIGHT);
-  ctx.closePath();
-  ctx.fill();
+}
+
+function drawCityLayer(parallax, baseY, buildingColor, lightColor, width) {
+  const offset = (cameraX * parallax) % (width + 12);
+  for (let i = -2; i < 20; i += 1) {
+    const x = i * (width + 12) - offset;
+    const height = 72 + ((i * 47 + 143) % 150);
+    const top = baseY - height;
+    ctx.fillStyle = buildingColor;
+    ctx.fillRect(x, top, width, height);
+    ctx.fillStyle = lightColor;
+    ctx.globalAlpha = 0.58;
+    ctx.fillRect(x, top, width, 2);
+    for (let wy = top + 14; wy < baseY - 8; wy += 19) {
+      for (let wx = x + 8; wx < x + width - 5; wx += 15) {
+        const lit = (Math.floor(wx / 15) * 7 + Math.floor(wy / 19) * 11 + i) % 4 === 0;
+        if (lit) ctx.fillRect(wx, wy, 4, 7);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
 }
 
 function drawWorld() {
@@ -255,12 +264,15 @@ function drawWorld() {
   ctx.translate(-cameraX, 0);
 
   for (const platform of platforms) {
-    ctx.fillStyle = platform.y === GROUND_Y ? "#589b67" : "#b5784c";
+    ctx.fillStyle = platform.y === GROUND_Y ? "#11192d" : "#17162d";
     ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
-    ctx.fillStyle = platform.y === GROUND_Y ? "#78d181" : "#f2bc70";
+    ctx.fillStyle = platform.y === GROUND_Y ? "#32e6f5" : "#ff4fd8";
+    ctx.shadowColor = platform.y === GROUND_Y ? "#32e6f5" : "#ff4fd8";
+    ctx.shadowBlur = 12;
     ctx.fillRect(platform.x, platform.y, platform.w, platform.y === GROUND_Y ? 9 : 6);
+    ctx.shadowBlur = 0;
     if (platform.y === GROUND_Y) {
-      ctx.fillStyle = "#477a5e";
+      ctx.fillStyle = "#27374a";
       for (let x = platform.x + 18; x < platform.x + platform.w; x += 38) {
         ctx.fillRect(x, platform.y + 25, 16, 5);
       }
@@ -271,13 +283,24 @@ function drawWorld() {
   for (const coin of coins) {
     if (coin.collected) continue;
     const bob = Math.sin(elapsed * 4 + coin.x) * 3;
-    ctx.fillStyle = "#efa83c";
+    ctx.shadowColor = "#48f5ff";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = "#48f5ff";
     ctx.beginPath();
-    ctx.ellipse(coin.x, coin.y + bob, 9, 12, 0, 0, Math.PI * 2);
+    ctx.moveTo(coin.x, coin.y - 12 + bob);
+    ctx.lineTo(coin.x + 9, coin.y + bob);
+    ctx.lineTo(coin.x, coin.y + 12 + bob);
+    ctx.lineTo(coin.x - 9, coin.y + bob);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#ffe68d";
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#13172b";
     ctx.beginPath();
-    ctx.ellipse(coin.x - 2, coin.y - 2 + bob, 3, 5, 0, 0, Math.PI * 2);
+    ctx.moveTo(coin.x, coin.y - 6 + bob);
+    ctx.lineTo(coin.x + 4, coin.y + bob);
+    ctx.lineTo(coin.x, coin.y + 6 + bob);
+    ctx.lineTo(coin.x - 4, coin.y + bob);
+    ctx.closePath();
     ctx.fill();
   }
 
@@ -290,16 +313,19 @@ function drawWorld() {
 
 function drawGoal() {
   const goalX = WORLD_WIDTH - 150;
-  ctx.fillStyle = "#f4f4e8";
+  ctx.fillStyle = "#27334b";
+  ctx.shadowColor = "#39efff";
+  ctx.shadowBlur = 12;
   ctx.fillRect(goalX, GROUND_Y - 138, 7, 138);
-  ctx.fillStyle = "#fa7e83";
+  ctx.fillStyle = "#ff4fd8";
   ctx.beginPath();
   ctx.moveTo(goalX + 7, GROUND_Y - 137);
   ctx.lineTo(goalX + 62, GROUND_Y - 119);
   ctx.lineTo(goalX + 7, GROUND_Y - 100);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#f4f4e8";
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#43efff";
   ctx.beginPath();
   ctx.ellipse(goalX + 3, GROUND_Y - 139, 7, 4, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -308,41 +334,46 @@ function drawGoal() {
 function drawEnemy(enemy) {
   const x = enemy.x;
   const y = GROUND_Y - 30 + Math.sin(elapsed * 9 + x) * 1.5;
-  ctx.fillStyle = "#7554a4";
+  ctx.fillStyle = "#171b35";
+  ctx.strokeStyle = "#ff4a67";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "#ff254d";
+  ctx.shadowBlur = 12;
   ctx.beginPath();
   ctx.ellipse(x + 17, y + 17, 18, 14, 0, Math.PI, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
   ctx.fillRect(x, y + 16, 34, 8);
-  ctx.fillStyle = "#fff4d5";
-  ctx.fillRect(x + 9, y + 14, 5, 6);
-  ctx.fillRect(x + 21, y + 14, 5, 6);
-  ctx.fillStyle = "#29334b";
-  ctx.fillRect(x + 11, y + 16, 2, 3);
-  ctx.fillRect(x + 23, y + 16, 2, 3);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ff4964";
+  ctx.fillRect(x + 7, y + 16, 20, 3);
 }
 
 function drawPlayer() {
   if (player.invulnerable > 0 && Math.floor(elapsed * 12) % 2 === 0) return;
   const x = player.x;
   const y = player.y;
-  ctx.fillStyle = "rgba(34, 67, 87, 0.18)";
+  ctx.fillStyle = "rgba(48, 235, 255, 0.18)";
   ctx.beginPath();
   ctx.ellipse(x + 16, y + player.h + 3, 15, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#f5b27b";
+  ctx.shadowColor = "#42efff";
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = "#252344";
   ctx.fillRect(x + 5, y + 2, 21, 21);
-  ctx.fillStyle = "#d96854";
+  ctx.fillStyle = "#ff4fd8";
   ctx.fillRect(x + 3, y, 24, 8);
   ctx.fillRect(x + 7, y - 5, 17, 6);
-  ctx.fillStyle = "#263950";
-  ctx.fillRect(x + (player.facing > 0 ? 20 : 8), y + 10, 3, 4);
-  ctx.fillStyle = "#3976a5";
+  ctx.fillStyle = "#49f4ff";
+  ctx.fillRect(x + (player.facing > 0 ? 20 : 8), y + 10, 4, 4);
+  ctx.fillStyle = "#27b9db";
   ctx.fillRect(x + 3, y + 23, 24, 14);
-  ctx.fillStyle = "#f5b27b";
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ff4fd8";
   ctx.fillRect(x, y + 25, 5, 10);
   ctx.fillRect(x + 25, y + 25, 5, 10);
-  ctx.fillStyle = "#34445c";
+  ctx.fillStyle = "#10162b";
   ctx.fillRect(x + 5, y + 36, 8, 6);
   ctx.fillRect(x + 19, y + 36, 8, 6);
 }
