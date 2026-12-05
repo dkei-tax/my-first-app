@@ -201,14 +201,14 @@ function update(dt) {
 
 function drawBackground() {
   const sky = ctx.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
-  sky.addColorStop(0, "#75c9e8");
-  sky.addColorStop(1, "#d5f0e2");
+  sky.addColorStop(0, "#55b8e8");
+  sky.addColorStop(1, "#f5d58c");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-  ctx.fillStyle = "rgba(255, 246, 193, 0.9)";
+  ctx.fillStyle = "rgba(255, 232, 109, 0.95)";
   ctx.beginPath();
-  ctx.arc(770 - cameraX * 0.04, 86, 38, 0, Math.PI * 2);
+  ctx.arc(770 - cameraX * 0.04, 86, 32, 0, Math.PI * 2);
   ctx.fill();
 
   for (let i = 0; i < 9; i += 1) {
@@ -217,16 +217,16 @@ function drawBackground() {
     drawCloud(x, y, 0.7 + (i % 2) * 0.18);
   }
 
-  drawHills("#9ad9c0", 0.27, 375, 54, 260);
-  drawHills("#70c89e", 0.48, 421, 45, 205);
+  drawHills("#8bd078", 0.27, 375, 54, 260);
+  drawHills("#4a9d55", 0.48, 421, 45, 205);
 }
 
 function drawCloud(x, y, scale) {
-  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.fillStyle = "#fff4d1";
   ctx.beginPath();
-  ctx.ellipse(x, y, 31 * scale, 12 * scale, 0, 0, Math.PI * 2);
-  ctx.ellipse(x - 15 * scale, y + 2 * scale, 17 * scale, 10 * scale, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + 13 * scale, y + 2 * scale, 20 * scale, 11 * scale, 0, 0, Math.PI * 2);
+  ctx.rect(x - 22 * scale, y - 5 * scale, 44 * scale, 13 * scale);
+  ctx.rect(x - 12 * scale, y - 12 * scale, 25 * scale, 20 * scale);
+  ctx.rect(x + 9 * scale, y - 5 * scale, 19 * scale, 13 * scale);
   ctx.fill();
 }
 
@@ -255,12 +255,12 @@ function drawWorld() {
   ctx.translate(-cameraX, 0);
 
   for (const platform of platforms) {
-    ctx.fillStyle = platform.y === GROUND_Y ? "#589b67" : "#b5784c";
+    ctx.fillStyle = platform.y === GROUND_Y ? "#754b36" : "#8a5941";
     ctx.fillRect(platform.x, platform.y, platform.w, platform.h);
-    ctx.fillStyle = platform.y === GROUND_Y ? "#78d181" : "#f2bc70";
+    ctx.fillStyle = platform.y === GROUND_Y ? "#a9df59" : "#f2bc70";
     ctx.fillRect(platform.x, platform.y, platform.w, platform.y === GROUND_Y ? 9 : 6);
     if (platform.y === GROUND_Y) {
-      ctx.fillStyle = "#477a5e";
+      ctx.fillStyle = "#5b382e";
       for (let x = platform.x + 18; x < platform.x + platform.w; x += 38) {
         ctx.fillRect(x, platform.y + 25, 16, 5);
       }
@@ -271,14 +271,11 @@ function drawWorld() {
   for (const coin of coins) {
     if (coin.collected) continue;
     const bob = Math.sin(elapsed * 4 + coin.x) * 3;
-    ctx.fillStyle = "#efa83c";
-    ctx.beginPath();
-    ctx.ellipse(coin.x, coin.y + bob, 9, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#ffe68d";
-    ctx.beginPath();
-    ctx.ellipse(coin.x - 2, coin.y - 2 + bob, 3, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = "#ffcf4a";
+    ctx.fillStyle = "#fff3a6";
+    ctx.fillRect(coin.x - 7, coin.y - 10 + bob, 14, 20);
+    ctx.fillStyle = "#ffcf4a";
+    ctx.fillRect(coin.x - 3, coin.y - 7 + bob, 7, 14);
   }
 
   for (const enemy of enemies) {
@@ -290,16 +287,16 @@ function drawWorld() {
 
 function drawGoal() {
   const goalX = WORLD_WIDTH - 150;
-  ctx.fillStyle = "#f4f4e8";
+  ctx.fillStyle = "#fff0b3";
   ctx.fillRect(goalX, GROUND_Y - 138, 7, 138);
-  ctx.fillStyle = "#fa7e83";
+  ctx.fillStyle = "#ef6262";
   ctx.beginPath();
   ctx.moveTo(goalX + 7, GROUND_Y - 137);
   ctx.lineTo(goalX + 62, GROUND_Y - 119);
   ctx.lineTo(goalX + 7, GROUND_Y - 100);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#f4f4e8";
+  ctx.fillStyle = "#fff0b3";
   ctx.beginPath();
   ctx.ellipse(goalX + 3, GROUND_Y - 139, 7, 4, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -308,17 +305,18 @@ function drawGoal() {
 function drawEnemy(enemy) {
   const x = enemy.x;
   const y = GROUND_Y - 30 + Math.sin(elapsed * 9 + x) * 1.5;
-  ctx.fillStyle = "#7554a4";
-  ctx.beginPath();
-  ctx.ellipse(x + 17, y + 17, 18, 14, 0, Math.PI, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(x, y + 16, 34, 8);
-  ctx.fillStyle = "#fff4d5";
-  ctx.fillRect(x + 9, y + 14, 5, 6);
-  ctx.fillRect(x + 21, y + 14, 5, 6);
+  ctx.fillStyle = "#8b5bbd";
+  ctx.fillRect(x + 5, y + 6, 24, 17);
+  ctx.fillRect(x, y + 13, 34, 10);
+  ctx.fillStyle = "#fff4d1";
+  ctx.fillRect(x + 8, y + 13, 6, 5);
+  ctx.fillRect(x + 20, y + 13, 6, 5);
   ctx.fillStyle = "#29334b";
-  ctx.fillRect(x + 11, y + 16, 2, 3);
-  ctx.fillRect(x + 23, y + 16, 2, 3);
+  ctx.fillRect(x + 10, y + 14, 2, 3);
+  ctx.fillRect(x + 22, y + 14, 2, 3);
+  ctx.fillStyle = "#5b382e";
+  ctx.fillRect(x + 5, y + 23, 6, 4);
+  ctx.fillRect(x + 23, y + 23, 6, 4);
 }
 
 function drawPlayer() {
@@ -330,19 +328,19 @@ function drawPlayer() {
   ctx.ellipse(x + 16, y + player.h + 3, 15, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#f5b27b";
+  ctx.fillStyle = "#ffcf73";
   ctx.fillRect(x + 5, y + 2, 21, 21);
-  ctx.fillStyle = "#d96854";
+  ctx.fillStyle = "#e85e4f";
   ctx.fillRect(x + 3, y, 24, 8);
   ctx.fillRect(x + 7, y - 5, 17, 6);
-  ctx.fillStyle = "#263950";
+  ctx.fillStyle = "#273c5a";
   ctx.fillRect(x + (player.facing > 0 ? 20 : 8), y + 10, 3, 4);
-  ctx.fillStyle = "#3976a5";
+  ctx.fillStyle = "#4d91c6";
   ctx.fillRect(x + 3, y + 23, 24, 14);
-  ctx.fillStyle = "#f5b27b";
+  ctx.fillStyle = "#ffcf73";
   ctx.fillRect(x, y + 25, 5, 10);
   ctx.fillRect(x + 25, y + 25, 5, 10);
-  ctx.fillStyle = "#34445c";
+  ctx.fillStyle = "#273c5a";
   ctx.fillRect(x + 5, y + 36, 8, 6);
   ctx.fillRect(x + 19, y + 36, 8, 6);
 }
